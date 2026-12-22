@@ -1,4 +1,4 @@
-Every command exits with 0 when all declared checks passed, 1 when a check failed, and 2 when the input is wrong or the model did not run.
+The exit code is 0 when no check failed, 1 when a check failed or no setting was good enough, and 2 when the input is wrong or the model did not run. With 0 the verdict can still be `CHECKS INCOMPLETE`, so read the first line of the report as well.
 
 ## new
 
@@ -25,6 +25,8 @@ wrote model.py, trust.json in agents. Replace the rules in model.py, keep its tr
 - `--out DIR` writes the report somewhere else
 - `--seeds N` changes the number of seeds, for a quick draft
 
+The last report in that folder is removed first, so a run that is refused leaves no old verdict behind.
+
 ```sh
 python sw.py check events/trust.json
 ```
@@ -37,7 +39,7 @@ Question: How long do customers wait with one server, one arrival every 2 minute
 | Check | Result | What it says |
 |---|---|---|
 | repeat | pass | same seed, same result |
-| ledger | pass | every total balances at every row (30 runs traced) |
+| ledger | pass | every total balances at every row (30 runs traced, 180625 rows) |
 | always | pass | row rules hold |
 | extremes | pass | 2 extreme cases behave |
 | known | pass | wait 1.0134 against 1 (queue_wait), allowed 0.1; busy 0.50461 against 0.5 (queue_busy), allowed 0.012 |
@@ -57,10 +59,20 @@ Question: How long do customers wait with one server, one arrival every 2 minute
 129 runs. Files: {'model.py': 'e52d862170ceb3a3'}.
 
 written: <folder>/events/report.md and report.json
-about 128 runs at 0.088 s each, roughly 1 s
+about 128 runs at 0.11 s each, roughly 1 s
 ```
 
 [Reading the report](Reading-the-report) explains the table.
+
+### Runs that share a file
+
+`check` starts many runs at the same time. When the model writes a file in its own folder, they go one at a time by themselves, because they would read each other's numbers. A line says so:
+
+```text
+runs go one at a time, because the model writes notes.txt in its own folder; if they may share it, set "workers": 22
+```
+
+The number at the end depends on your computer. If the runs share a file somewhere else, or a port, nobody can see that from outside: set `"workers": 1` in the trust file yourself.
 
 ## ledger
 
@@ -123,7 +135,9 @@ Food appears on day 51, 24 units at a time.
 
 ## sweep
 
-`sw.py sweep trust.json --set name=1,2,3` tries settings over many seeds, then runs the pick again on fresh seeds. `--set` can be given more than once for a grid. `--largest name` looks for the largest value at which the `holds` rule in the trust file is still met. `--arm` picks one arm, and `--json FILE` saves the numbers.
+`sw.py sweep trust.json --set name=1,2,3` tries settings over many seeds, then runs the pick again on fresh seeds. `--set` can be given more than once: another name makes a grid, the same name adds values. `--largest name` looks for the largest value at which the `holds` rule in the trust file is still met, and `--smallest name` for the smallest that is enough. `--set arm=...` sweeps the options themselves. `--arm` picks one arm, and `--json FILE` saves the numbers.
+
+The last lines name the pick, the settings that the runs cannot separate from it, and whether it is the last value you tried. In that case the limit may lie beyond it.
 
 ```sh
 python sw.py sweep flows/trust.json --set harvest=0.2,0.3,0.4,0.5,0.6 --largest harvest
@@ -135,7 +149,21 @@ python sw.py sweep flows/trust.json --set harvest=0.2,0.3,0.4,0.5,0.6 --largest 
 {'harvest': 0.4}  fish 503.6 (sd 24, worst 459.5)  holds 100%
 {'harvest': 0.5}  fish 379.2 (sd 25, worst 330.4)  holds 100%
 {'harvest': 0.6}  fish 253.9 (sd 23, worst 203.1)  holds 0%
-pick {'harvest': 0.5}: on 60 fresh seeds fish 369.5, holds 100.0% (needs 95%)
+pick {'harvest': 0.5}: on 60 fresh seeds fish 369.5 ± 6.3, holds 100.0% (94% to 100%), needs 95%
+```
+
+How many servers keep the mean wait under half a minute when three customers come every two minutes? Here `events/staff.json` is the trust file of the `events` template with `"arrive": 1.5` under `params` and `"holds": "wait < 0.5"` added:
+
+```sh
+python sw.py sweep events/staff.json --set servers=1,2,3,4 --smallest servers
+```
+
+```text
+{'servers': 1}  wait 1166 (sd 71, worst 1322)  holds 0%
+{'servers': 2}  wait 1.296 (sd 0.2, worst 1.755)  holds 0%
+{'servers': 3}  wait 0.1606 (sd 0.024, worst 0.2265)  holds 100%
+{'servers': 4}  wait 0.02993 (sd 0.0057, worst 0.04582)  holds 100%
+pick {'servers': 3}: on 60 fresh seeds wait 0.1575 ± 0.0037, holds 100.0% (94% to 100%), needs 95%
 ```
 
 ## known

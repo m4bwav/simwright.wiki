@@ -7,10 +7,10 @@ python sw.py check noseed.json
 ```
 
 ```text
-sw.py: "run" has no {seed}: make the seed settable first
+sw.py: "run" has no {seed}: make the seed settable first. If the model has no randomness, say so in words: "seeds": "no randomness, because ..."
 ```
 
-Add a seed argument to the model and put `{seed}` in the `run` command.
+Add a seed argument to the model and put `{seed}` in the `run` command. A model without randomness needs none; say so under `seeds`.
 
 ## unknown keys
 
@@ -19,7 +19,7 @@ python sw.py check typo.json
 ```
 
 ```text
-sw.py: typo.json has unknown keys ['ledger']; known keys are ['always', 'arms', 'assumptions', 'better', 'extremes', 'files', 'first_seed', 'holds', 'known', 'ledgers', 'metric', 'need', 'order', 'params', 'question', 'run', 'seeds', 'steps', 'timeout', 'tol', 'tol_abs', 'trace_args']
+sw.py: typo.json has unknown keys ['ledger']; known keys are ['always', 'arms', 'assumptions', 'better', 'extremes', 'files', 'first_seed', 'holds', 'known', 'ledgers', 'metric', 'need', 'order', 'params', 'question', 'run', 'seeds', 'steps', 'timeout', 'tol', 'tol_abs', 'trace_args', 'workers']
 ```
 
 A key is misspelt. Here `ledger` should be `ledgers`.
@@ -31,11 +31,26 @@ python sw.py check nometric.json
 ```
 
 ```text
-about 62 runs at 0.084 s each, roughly 0 s
 sw.py: metric 'alive' is not in the output; it has ['seed', 'store', 'survivors']
 ```
 
-`metric` must be one of the names the model prints.
+`metric` must be one of the names the model prints. A setting of the model is no result, so it does not count.
+
+## never reaches the model
+
+```text
+sw.py: 'dt' never reaches the model: "run" has no {dt}
+```
+
+The name stands under `params` or `steps`, but `run` never passes it on. Add it to the command, for example `--dt {dt}`, or remove it.
+
+## A value is refused
+
+```text
+sw.py: "tol" is a share below 1: 5% is 0.05; it is 5
+```
+
+The message says which shape the value must have, then shows what the file holds.
 
 ## cannot read the file
 
@@ -48,6 +63,89 @@ sw.py: cannot read nothere.json: [Errno 2] No such file or directory: 'nothere.j
 ```
 
 Check the path. The `run` command is started from the folder that holds the trust file.
+
+## cannot start
+
+```sh
+python sw.py check js/noprogram.json
+```
+
+```text
+sw.py: cannot start model.mjs: it is not a program; put its interpreter first, as in "node model.mjs"
+```
+
+```sh
+python sw.py check js/nowhere.json
+```
+
+```text
+sw.py: cannot start bin/model.exe: it is not in <folder>/js and not on the PATH
+```
+
+The program is looked for beside the trust file, then on the PATH. A relative path starts at the trust file, not at the folder you are in.
+
+## the model printed null
+
+```sh
+python sw.py check js/null.json
+```
+
+```text
+sw.py: the model printed null for ['fish'], which is how JavaScript and others write NaN or infinity: node model.mjs --seed 1 --dt 0.25 --harvest 0.25 --noise 0.1 --years 60 --fault null
+```
+
+Something in the model became NaN or infinite. Look for a division by zero, the root of a negative number, or a step that is too big.
+
+## more values than the header has names
+
+```sh
+python sw.py check js/comma.json
+```
+
+```text
+sw.py: trace row 1 has more values than the header has names. A decimal comma does that: write 1.5, not 1,5
+```
+
+The trace is a CSV file, so `1,5` reads as two values.
+
+## the model ran past its time
+
+```sh
+python sw.py check endless.json
+```
+
+```text
+sw.py: the model ran past 2 s: python endless.py 1
+```
+
+The model never ended, or needs longer. Give it a rule that always stops the run, or raise `timeout` in the trust file.
+
+## the model stopped with an exit code
+
+```text
+sw.py: the model stopped with exit code 1: python crash.py 3
+no such village
+
+Other runs were going at the same time. If they share a file or a port, set "workers": 1
+```
+
+The first line shows the command that failed, the next ones what the model wrote. Run that command by itself in the folder of the trust file. If it works there, the runs may be in each other's way: set `"workers": 1`.
+
+## the same seed gives different results
+
+```text
+| repeat | **FAIL** | the same seed gives different results for fish, store: look for an unseeded generator, set or dict order, the clock, or a file that runs at the same time share ("workers": 1) |
+```
+
+Something random does not use the seed. In JavaScript that is `Math.random()`, in Python a call such as `random.random()` instead of a generator made with `random.Random(seed)`.
+
+## every run gives exactly the same output
+
+```text
+| step | **FAIL** | UNRELIABLE at this step: dt 1 to 0.25: every run gives exactly the same output, so the setting may not be wired into the model. If it should change nothing, say why in "same_ok" |
+```
+
+The model takes the setting and does not use it. Look for the place where it should be read. If it is right that nothing changes, write the reason under `same_ok`.
 
 ## already has model.py
 
@@ -63,7 +161,7 @@ sw.py: agents already has ['model.py', 'trust.json']; nothing written
 
 ## The ledger fails by a tiny amount
 
-Write the trace with more decimals. From 0.1.1, differences the trace's own rounding can explain are not called a leak when it has about 5 decimals or more. With fewer, either write more or set `tol_abs` on the ledger.
+Write the trace with more decimals. Differences that the trace's own rounding can explain are not called a leak when it has about 5 decimals or more. With fewer, either write more or set `tol_abs` on the ledger.
 
 ## Checks take too long
 

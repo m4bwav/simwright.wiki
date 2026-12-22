@@ -14,6 +14,6 @@ A simulation can run without an error, look plausible and still be wrong. The ch
 
 ## What a pass means
 
-The listed checks passed, for the one question in the file. It does not mean the model matches the world. The report always names the checks that did not run.
+The listed checks passed, for the one question in the file. It does not mean the model matches the world. The report always names the checks that did not run and those that could not tell.
 
-This wiki describes version 0.1.1.
+This wiki describes version 0.2.0.
