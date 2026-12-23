@@ -12,7 +12,7 @@ Run your checks again where options are compared by a price, or where the model 
 
 Can come out differently:
 
-- a model that ignores its options and prints their price: it passed, and now the report cannot tell. The same goes for a sound model in which every option is good enough and which prints only a price and a yes or no. Print [one more number](Reading-the-report#every-option-gives-the-same-output) that the option changes
+- a model that ignores its options and prints their price: it passed, and now the report cannot tell. The same goes for a sound model in which every option is good enough and which prints only a price and a yes or no. Print [one more number](Reading-the-report#every-option-gives-the-same-output) that the option changes. One faulty model still passes: its price has a fixed part and a part added up over time, and the run is one step longer at some step sizes
 - a model that prints only a yes or no, as 0 or 1 or as 0 or 100: when a smaller step or another seed never changed it, the check failed, and now it cannot tell. It asks for a number that they do change
 - options written as text, such as `"8000"`, that the model prints back as numbers: when it ignores them, the report now says so
 
