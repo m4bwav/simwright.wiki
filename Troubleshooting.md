@@ -154,12 +154,16 @@ Something random does not use the seed. In JavaScript that is `Math.random()`, i
 ## every run gives exactly the same output
 
 ```text
-| step | **FAIL** | UNRELIABLE at this step: dt 1 to 0.25: every run gives exactly the same output, so the setting may not be wired into the model. If it should change nothing, say why in "same_ok" |
+| step | **FAIL** | UNRELIABLE at this step: dt 1 to 0.25: every run gives exactly the same output, so the setting may not be wired into the model. If it is, print a number that it should change, or say why it changes nothing in "same_ok" |
 ```
 
 The model takes the setting and does not use it: look for the place where it should be read. Or it does use it, and the output is too coarse to show that. Whether a colony lives is a yes or no, and often every run gives the same one. Print another number that the setting changes, such as the lowest stock.
 
 If it is right that nothing changes, write the reason under `same_ok`.
+
+## every option gives exactly the same output
+
+The rules may never read the option, although its price is worked out from it. [What counts as a difference, and what to print](Reading-the-report#every-option-gives-the-same-output).
 
 ## already has model.py
 

@@ -16,4 +16,4 @@ A simulation can run without an error, look plausible and still be wrong. The ch
 
 The listed checks passed, for the one question in the file. It does not mean the model matches the world. The report always names the checks that did not run and those that could not tell.
 
-This wiki describes version 0.3.0.
+This wiki describes version 0.4.0.

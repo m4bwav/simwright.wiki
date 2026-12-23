@@ -164,6 +164,12 @@ python sw.py ledger two.csv --stock fish --in growth --out catch --start 400
 
 The last lines name the pick, the settings that the runs cannot separate from it, and whether it is the last value you tried. In that case the limit may lie beyond it.
 
+When no setting changes anything but a price, the pick means nothing, and the sweep says so:
+
+```text
+every setting gives exactly the same output but for cost, which luck never changes, so none of them may be wired into the model
+```
+
 ```sh
 python sw.py sweep flows/trust.json --set harvest=0.2,0.3,0.4,0.5,0.6 --largest harvest
 ```

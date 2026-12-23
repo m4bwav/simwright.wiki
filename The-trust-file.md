@@ -61,7 +61,7 @@ If a check cannot apply, give the reason as text, for example `"steps": "events 
 
 ### When a setting changes nothing
 
-A setting that changes no output may not be wired into the model. For a step or for the seed the check then fails, because every number in the report rests on them. For an extreme, another order or the options, the report says "tested nothing" and the verdict is `CHECKS INCOMPLETE`. If nothing should change, give the reason under `same_ok`; for the options, print a number that they do change. A number that only repeats a setting, such as `"seed": 5`, does not count as output.
+A setting that changes no output may not be wired into the model. For a step or for the seed the check then fails, because every number in the report rests on them. For an extreme, another order or the options, the report says "tested nothing" and the verdict is `CHECKS INCOMPLETE`. If nothing should change, give the reason under `same_ok`; for the options, print a number that they do change. A number that only repeats a setting, such as `"seed": 5`, does not count as output, and neither does the price of an option. When the model prints only a yes or no, the report [cannot tell](Reading-the-report#only-a-yes-or-no-is-printed).
 
 ## Keys for the result
 

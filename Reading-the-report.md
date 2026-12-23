@@ -19,7 +19,7 @@ The first line of the report is the verdict.
 | known | Does the model match an exact answer? | a rule is coded wrong, or the case differs from the formula |
 | seeds | Are there enough runs, and do they differ? | run more seeds, or pass the seed on to the generator |
 
-Two more rows stand in the table only when they have something to say, always as `cannot tell`. `options` means that every option gave the same output. `scale` means that the result is below 0.00000000002, where rounding dust begins: print it in a smaller unit.
+Two more rows stand in the table only when they have something to say, always as `cannot tell`. `options` means that the model may [ignore its options](#every-option-gives-the-same-output). `scale` means that the result is below 0.00000000002, where rounding dust begins: print it in a smaller unit.
 
 ## Not run, and cannot tell
 
@@ -42,6 +42,31 @@ This is the fish stock with two digits in its trace:
 ```
 
 Write every digit and run it again. When rounding explains less than 1%, the check passes and the row says how much it is.
+
+### Every option gives the same output
+
+This model never uses the size of the tank. Only the cost is worked out from it:
+
+```text
+| options | cannot tell | tested nothing: every option gives exactly the same output in every run but for cost, which luck never changes, so the option may not be wired into the model. If it is, print another number that it should change, such as the lowest stock |
+```
+
+A cost differs between the options even when no rule reads them, so it shows nothing. What counts is a number that luck or a smaller step changes, the yes or no of the claim or, without a claim, the metric.
+
+Look for the place where the model should read the option. If it does read it, perhaps every option is good enough. Then print a number that shows the difference, such as the lowest stock. In a model without randomness every result may be in proportion to the option, as with a dose of medicine. Print one that is not, such as the hours above a level.
+
+When only some of the options are alike, a line below the result names them. Another line names options that differ by the same amount in every run. A price that is taken off a profit looks like that, and so does a larger stock at the start: the check cannot know which of the two it is, but you can. It says nothing when an option only sets a share of the result, such as a fee.
+
+### Only a yes or no is printed
+
+This model prints `lasted`, 1 or 0, and nothing else:
+
+```text
+| step | cannot tell | dt 0.25 to 0.0625: the model prints only 0, 1 or 100, as for a yes or no, and every run gives exactly the same output, so the setting may not be wired into the model. If it is, print a number that it should change, or say why it changes nothing in "same_ok" |
+| seeds | cannot tell | the model prints only 0, 1 or 100, as for a yes or no, and every seed gives exactly the same output. Either {seed} never reaches the generator, or luck changes no number that is printed: then print one that it does change. If the model has no randomness, say so in words: "seeds": "no randomness, because ..." |
+```
+
+A tank that always lasts gives the same answer with every seed and at every step size. So does a model that ignores both. Print a number that they change, such as the water that is left.
 
 ### There are no more seeds
 
@@ -112,7 +137,7 @@ Question: How many of 12 settlers live through 112 days with one farm?
 63 runs. Files: not hashed; list them under files.
 
 written: <folder>/report.md and report.json
-about 62 runs at 0.084 s each, roughly 0 s
+about 62 runs at 0.09 s each, roughly 0 s
 ```
 
 Find the cause and fix it before comparing options. A leak can be small and still decide who survives.

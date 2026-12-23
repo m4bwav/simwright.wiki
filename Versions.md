@@ -1,9 +1,22 @@
 | Version | Date | What changed |
 |---|---|---|
+| 0.4.0 | 2026-12-23 | A model that ignores its options no longer passes because it prints their price. A yes or no that never changes is no longer called a fault |
 | 0.3.0 | 2026-12-23 | The option or setting that comes out best has to hold its claim on further seeds, so luck no longer picks it. The balance check works in any unit, and does not call few digits or 32-bit numbers a leak. When a check is stopped, the runs it started stop too |
 | 0.2.0 | 2026-12-22 | Fewer wrong verdicts, in both directions. What was never tested no longer passes. Honest models are no longer failed for rounding, and only about 2 in 100 for luck. "Cannot tell" is a result of its own. New: `sweep --smallest`, `--set arm=A,B`, `workers`, programs beside the trust file on Windows, and a table with the result at each step size |
 | 0.1.1 | 2026-12-21 | A trace written with 5 to 7 decimals is no longer called a leak when the stock is nearly empty |
 | 0.1.0 | 2026-12-21 | First release |
+
+## From 0.3 to 0.4
+
+Run your checks again where options are compared by a price, or where the model prints only a yes or no.
+
+Can come out differently:
+
+- a model that ignores its options and prints their price: it passed, and now the report cannot tell. The same goes for a sound model in which every option is good enough and which prints only a price and a yes or no. Print [one more number](Reading-the-report#every-option-gives-the-same-output) that the option changes
+- a model that prints only a yes or no, as 0 or 1 or as 0 or 100: when a smaller step or another seed never changed it, the check failed, and now it cannot tell. It asks for a number that they do change
+- options written as text, such as `"8000"`, that the model prints back as numbers: when it ignores them, the report now says so
+
+In `report.json`, two entries are new under `result`. `shifted` names options that differ by the same amount in every run, and `twins_differ_in` what the options under `twins` differ in all the same.
 
 ## From 0.2 to 0.3
 
