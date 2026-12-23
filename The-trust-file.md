@@ -46,7 +46,7 @@ python flows/model.py --seed 1
 | `trace_args` | how the model is told to write its trace, a CSV with one row per step |
 | `ledgers` | a `stock` column, its `in` and `out` columns, and `start`, the value before the first row. Optional: `tol` (a share of the numbers in the trace, 0.000001 unless you change it) and `tol_abs` (an amount). Write the stock in every row, because an empty cell is refused, and write [every digit](Troubleshooting#the-ledger-fails-by-a-tiny-amount). If the options start with different stocks, leave `start` out and write the starting state as the first row |
 | `always` | rules every row must meet, such as `food >= 0`. They may use names from `params`: `food <= capacity` |
-| `extremes` | odd inputs and what they must give, as `set` and `expect` |
+| `extremes` | odd inputs and what they must give, as `set` and `expect`. An option goes in as `arm`: `{"set": {"arm": 0}, "expect": "empty_days > 300"}` |
 | `order` | the setting that changes who acts first, and its values |
 | `known` | a case with an exact answer, from `sw.py known` or a `value` with its `source`. Every option is tested, unless `"arm"` names one |
 | `same_ok` | inside a step, an extreme or the order: the reason why it may change nothing |

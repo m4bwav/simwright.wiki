@@ -61,7 +61,7 @@ node hens.js 2 7
 }
 ```
 
-`arms` are the options, `holds` is what must be true at the end of a year, in 95% of the years. Among the options that meet it, `metric` decides: here the fewest hens win.
+`arms` are the options, `holds` is what must be true at the end of a year, in 95% of the years. Among the options that meet it, `metric` decides: here the fewest hens win. Without `holds` the best `metric` wins, such as the highest profit.
 
 ```sh
 python sw.py check hens/trust.json
@@ -75,7 +75,9 @@ python sw.py check hens/trust.json
 - 9: hens 9; "empty_days == 0" in 100% of runs (89% to 100%), needs 95%
 ```
 
-That is an answer, but the verdict is still `CHECKS INCOMPLETE`: nothing shows yet that no eggs appear from nowhere.
+If the best one is `not separable` from another, luck alone could explain the lead. Play more years with `--seeds 200`, or try options that lie further apart.
+
+The verdict is still `CHECKS INCOMPLETE`: nothing shows yet that no eggs appear from nowhere.
 
 ## 4. Check the balance
 
@@ -89,7 +91,7 @@ rows.push([day, eggs, laid, eaten, thrown].join(","));
 if (process.argv[4]) require("fs").writeFileSync(process.argv[4], rows.join("\n") + "\n");
 ```
 
-`eggs` is what is left in the evening, and the other columns are what came in and went out that day. Two more keys in `trust.json`:
+`eggs` is what is left in the evening, and the other columns are what came in and went out that day. For a shop it is the money in the till, with what was sold and what was paid. Two more keys in `trust.json`:
 
 ```json
   "trace_args": ["{trace}"],
