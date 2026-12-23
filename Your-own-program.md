@@ -109,3 +109,12 @@ if (process.argv[4]) require("fs").writeFileSync(process.argv[4], rows.join("\n"
 Hens lay once a day and a family eats every day, so a day is a real step here. Leave such a step alone and say so in `steps`.
 
 It is different when the program moves something by the hour that changes all the time, such as a temperature, the water in a tank or a stock of fish. Then the hour is an approximation, and a coarse one can turn the answer around. Let the program take the piece from the command line, put `{dt}` into `run`, and write `"steps": [{"param": "dt", "value": 1.0}]`. The check tries half and a quarter of it.
+
+If the program draws its luck anew at every step, a smaller step changes the luck too, and the step check fails because of that. Draw it for a fixed stretch of time and keep it for all steps inside:
+
+```python
+per_hour = [random.uniform(0, 36) for _ in range(30 * 24)]  # litres an hour, drawn once
+want = per_hour[int(n * dt + 1e-9)] * dt                    # in step n
+```
+
+Something that happens now and then, such as a shower, is different. It gets its chance times `dt` at every step, and the step has to be small enough that this chance stays below about one in twenty.
