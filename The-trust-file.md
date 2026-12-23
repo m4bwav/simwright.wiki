@@ -1,4 +1,4 @@
-`trust.json` tells `check` how to run your model and what must be true. The model can be in any language. It must take a seed, and print a line of JSON holding numbers as the last JSON line of its output, like this:
+`trust.json` tells `check` how to run your model and what must be true. [Your own program](Your-own-program) starts with a short one. The model can be in any language. It must take a seed, and print a line of JSON holding numbers as the last JSON line of its output, like this:
 
 ```sh
 python flows/model.py --seed 1

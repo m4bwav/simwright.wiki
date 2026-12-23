@@ -6,8 +6,9 @@ A simulation can run without an error, look plausible and still be wrong. The ch
 
 - [Getting started](Getting-Started): install it and run your first check
 - [Install Python](Install-Python): the one thing it needs
+- [Your own program](Your-own-program): check a program you already have, in any language
 - [Commands](Commands): `new`, `check`, `ledger`, `sweep`, `known`
-- [The trust file](The-trust-file): how to describe your own model
+- [The trust file](The-trust-file): every key of `trust.json`
 - [Reading the report](Reading-the-report): what each check and verdict means
 - [Troubleshooting](Troubleshooting): the error messages and what to do
 - [Versions](Versions)

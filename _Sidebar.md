@@ -2,6 +2,7 @@
 
 - [Getting started](Getting-Started)
 - [Install Python](Install-Python)
+- [Your own program](Your-own-program)
 - [Commands](Commands)
 - [The trust file](The-trust-file)
 - [Reading the report](Reading-the-report)

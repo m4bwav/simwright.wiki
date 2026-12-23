@@ -76,4 +76,4 @@ written: <folder>/flows/report.md and report.json
 about 158 runs at 0.093 s each, roughly 1 s
 ```
 
-`flows/model.py` is the model and `flows/trust.json` says what to check. Replace the rules in `model.py` with your own, keep the parts marked KEEP, and run `check` again. For a model you already have, write a [trust file](The-trust-file) for it.
+`flows/model.py` is the model and `flows/trust.json` says what to check. Replace the rules in `model.py` with your own, keep the parts marked KEEP, and run `check` again. For a program you already have, see [Your own program](Your-own-program).
