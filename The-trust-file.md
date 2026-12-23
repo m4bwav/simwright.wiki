@@ -44,16 +44,17 @@ python flows/model.py --seed 1
 | `params` | fixed values for the names in `run`. A name that neither `run` nor a rule uses is refused |
 | `steps` | each time step, as `{"param": "dt", "value": 0.25}`; it is halved twice. Leave it out of `params`. With `"whole": true` it goes to whole numbers that divide it, such as 14, 7, 2. With `"kind": "per"` it counts steps, such as 24 a day, and is doubled |
 | `trace_args` | how the model is told to write its trace, a CSV with one row per step |
-| `ledgers` | a `stock` column, its `in` and `out` columns, and `start`, the value before the first row. Optional: `tol` (relative) and `tol_abs`. Write the stock in every row, because an empty cell is refused. If the options start with different stocks, leave `start` out and write the starting state as the first row |
+| `ledgers` | a `stock` column, its `in` and `out` columns, and `start`, the value before the first row. Optional: `tol` (a share of the numbers in the trace, 0.000001 unless you change it) and `tol_abs` (an amount). Write the stock in every row, because an empty cell is refused, and write [every digit](Troubleshooting#the-ledger-fails-by-a-tiny-amount). If the options start with different stocks, leave `start` out and write the starting state as the first row |
 | `always` | rules every row must meet, such as `food >= 0`. They may use names from `params`: `food <= capacity` |
 | `extremes` | odd inputs and what they must give, as `set` and `expect` |
 | `order` | the setting that changes who acts first, and its values |
 | `known` | a case with an exact answer, from `sw.py known` or a `value` with its `source`. Every option is tested, unless `"arm"` names one |
 | `same_ok` | inside a step, an extreme or the order: the reason why it may change nothing |
-| `seeds` | runs per option, 30 unless you change it. For a model without randomness, the reason in words, such as `"nothing is drawn at random"` |
+| `seeds` | runs per option, 30 unless you change it, 100,000 at most. The best of several options gets [more](Reading-the-report#options-and-a-claim) when they are compared on a claim. For a model without randomness, the reason in words, such as `"nothing is drawn at random"` |
+| `first_seed` | the first seed, 1 unless you change it. For a model whose seeds are years of the past, the first year |
 | `tol` | how far a mean, a lead between two options or a worst case may move when the step is halved: 0.05, which is 5%, unless you change it |
 | `tol_abs` | the same as an amount, for a number near zero |
-| `workers` | how many runs go at the same time. Set 1 when they share a port, or a file outside the model's folder |
+| `workers` | how many runs go at the same time, 256 at most. Set 1 when they share a port, or a file outside the model's folder |
 | `timeout` | seconds one run may take, 120 unless you change it. A run that takes longer is stopped, with everything it started |
 
 If a check cannot apply, give the reason as text, for example `"steps": "events have no step"`. The report prints it as your claim.

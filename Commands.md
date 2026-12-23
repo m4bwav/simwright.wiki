@@ -27,6 +27,8 @@ wrote model.py, trust.json in agents. Replace the rules in model.py, keep its tr
 
 The last report in that folder is removed first, so a run that is refused leaves no old verdict behind.
 
+The estimate of the time comes first on the screen. It ends with `longer if the claim of the best option is close to its limit` when options are compared on a claim, because the best one may need [further runs](Reading-the-report#options-and-a-claim). With 30 seeds that is 19 more among two options and 56 among eleven when the claim clearly holds, and some hundred when it is close.
+
 ```sh
 python sw.py check events/trust.json
 ```
@@ -59,7 +61,7 @@ Question: How long do customers wait with one server, one arrival every 2 minute
 129 runs. Files: {'model.py': 'e52d862170ceb3a3'}.
 
 written: <folder>/events/report.md and report.json
-about 128 runs at 0.11 s each, roughly 1 s
+about 128 runs at 0.088 s each, roughly 1 s
 ```
 
 [Reading the report](Reading-the-report) explains the table.
@@ -76,7 +78,7 @@ The number at the end depends on your computer. If the runs share a file somewhe
 
 ## ledger
 
-`sw.py ledger TRACE.csv --stock S --in a,b --out c,d` checks one trace on its own and names the first row where the total stops balancing. Give `--start`, the value before the first row, or row 1 is not checked. `--tol` sets the relative tolerance.
+`sw.py ledger TRACE.csv --stock S --in a,b --out c,d` checks one trace on its own and names the first row where the total stops balancing. Give `--start`, the value before the first row, or row 1 is not checked. `--tol` is the tolerance as a share of the numbers in the trace, 0.000001 unless you change it.
 
 This settlement model returns a dead settler's pack to the store without recording it:
 
@@ -133,9 +135,32 @@ python sw.py ledger trace.csv --stock store --in harvested --out eaten,spoiled -
 
 Food appears on day 51, 24 units at a time.
 
+`"pass": null` means that the command cannot tell, and its exit code is 0 then. The fish stock with only two digits in its trace gives this:
+
+```sh
+python sw.py ledger two.csv --stock fish --in growth --out catch --start 400
+```
+
+```text
+{
+ "pass": null,
+ "stock": "fish",
+ "first": null,
+ "rows_off": 0,
+ "total_gap": 0.0,
+ "all": [],
+ "note": "fish is off by up to 19 (2.6% of the largest number in its ledger). Few digits or 32-bit numbers explain that, and so would a small leak: write every digit, and keep the stock in 64 bits"
+}
+```
+
 ## sweep
 
-`sw.py sweep trust.json --set name=1,2,3` tries settings over many seeds, then runs the pick again on fresh seeds. `--set` can be given more than once: another name makes a grid, the same name adds values. `--largest name` looks for the largest value at which the `holds` rule in the trust file is still met, and `--smallest name` for the smallest that is enough. `--set arm=...` sweeps the options themselves. `--arm` picks one arm, and `--json FILE` saves the numbers.
+`sw.py sweep trust.json --set name=1,2,3` tries settings over many seeds, then tries the best one again on fresh seeds. Among many settings some meet the claim by luck, so the more you try, the more fresh runs the best one has to hold in. If it fails there, the next best gets its turn.
+
+- `--set` can be given more than once: another name makes a grid, the same name adds values. A sweep takes 100,000 settings at most.
+- `--largest name` looks for the largest value at which the `holds` rule in the trust file is still met, `--smallest name` for the smallest that is enough.
+- `--set arm=...` sweeps the options themselves, `--arm` picks one of them.
+- `--json FILE` saves the numbers.
 
 The last lines name the pick, the settings that the runs cannot separate from it, and whether it is the last value you tried. In that case the limit may lie beyond it.
 
@@ -149,7 +174,39 @@ python sw.py sweep flows/trust.json --set harvest=0.2,0.3,0.4,0.5,0.6 --largest 
 {'harvest': 0.4}  fish 503.6 (sd 24, worst 459.5)  holds 100%
 {'harvest': 0.5}  fish 379.2 (sd 25, worst 330.4)  holds 100%
 {'harvest': 0.6}  fish 253.9 (sd 23, worst 203.1)  holds 0%
-pick {'harvest': 0.5}: on 60 fresh seeds fish 369.5 ± 6.3, holds 100.0% (94% to 100%), needs 95%
+pick {'harvest': 0.5}: on 60 fresh seeds fish 369.5 ± 6.3, holds 100% (94% to 100%), needs 95%
+```
+
+Close to the limit, the setting that looks best is often one that was lucky:
+
+```sh
+python sw.py sweep flows/trust.json --set harvest=0.5,0.51,0.52,0.53,0.54,0.55,0.56 --largest harvest
+```
+
+```text
+{'harvest': 0.5}  fish 379.2 (sd 25, worst 330.4)  holds 100%
+{'harvest': 0.51}  fish 366.7 (sd 25, worst 317.6)  holds 100%
+{'harvest': 0.52}  fish 354.2 (sd 25, worst 304.8)  holds 100%
+{'harvest': 0.53}  fish 341.7 (sd 24, worst 292)  holds 97%
+{'harvest': 0.54}  fish 329.2 (sd 24, worst 279.3)  holds 90%
+{'harvest': 0.55}  fish 316.7 (sd 24, worst 266.5)  holds 77%
+{'harvest': 0.56}  fish 304.1 (sd 24, worst 253.8)  holds 57%
+{'harvest': 0.53} looked best first, but the claim held in only 91.6% of the runs on fresh seeds; 2 of 7 settings were tried on them
+pick {'harvest': 0.52}: on 120 fresh seeds fish 346.7 ± 4.1, holds 98.3% (94% to 100%), needs 95%
+```
+
+When no setting is good enough, the exit code is 1, and the last line names the one that came nearest:
+
+```sh
+python sw.py sweep flows/trust.json --set harvest=0.54,0.55,0.56 --largest harvest
+```
+
+```text
+{'harvest': 0.54}  fish 329.2 (sd 24, worst 279.3)  holds 90%
+{'harvest': 0.55}  fish 316.7 (sd 24, worst 266.5)  holds 77%
+{'harvest': 0.56}  fish 304.1 (sd 24, worst 253.8)  holds 57%
+no setting holds in 95% of runs
+{'harvest': 0.54} came nearest: it holds 90% (74% to 97%), so more seeds may show that it is enough
 ```
 
 How many servers keep the mean wait under half a minute when three customers come every two minutes? Here `events/staff.json` is the trust file of the `events` template with `"arrive": 1.5` under `params` and `"holds": "wait < 0.5"` added:
@@ -163,7 +220,7 @@ python sw.py sweep events/staff.json --set servers=1,2,3,4 --smallest servers
 {'servers': 2}  wait 1.296 (sd 0.2, worst 1.755)  holds 0%
 {'servers': 3}  wait 0.1606 (sd 0.024, worst 0.2265)  holds 100%
 {'servers': 4}  wait 0.02993 (sd 0.0057, worst 0.04582)  holds 100%
-pick {'servers': 3}: on 60 fresh seeds wait 0.1575 ± 0.0037, holds 100.0% (94% to 100%), needs 95%
+pick {'servers': 3}: on 60 fresh seeds wait 0.1575 ± 0.0037, holds 100% (94% to 100%), needs 95%
 ```
 
 ## known

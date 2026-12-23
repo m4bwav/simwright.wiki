@@ -64,6 +64,18 @@ sw.py: cannot read nothere.json: [Errno 2] No such file or directory: 'nothere.j
 
 Check the path. The `run` command is started from the folder that holds the trust file.
 
+## sw_model.py is missing
+
+```sh
+python alone/sw.py known
+```
+
+```text
+sw.py: sw_model.py is missing; it belongs beside this file, so copy both
+```
+
+The script is two files. If you copied `sw.py` into a project before version 0.3.0, copy both now.
+
 ## cannot start
 
 ```sh
@@ -145,7 +157,9 @@ Something random does not use the seed. In JavaScript that is `Math.random()`, i
 | step | **FAIL** | UNRELIABLE at this step: dt 1 to 0.25: every run gives exactly the same output, so the setting may not be wired into the model. If it should change nothing, say why in "same_ok" |
 ```
 
-The model takes the setting and does not use it. Look for the place where it should be read. If it is right that nothing changes, write the reason under `same_ok`.
+The model takes the setting and does not use it: look for the place where it should be read. Or it does use it, and the output is too coarse to show that. Whether a colony lives is a yes or no, and often every run gives the same one. Print another number that the setting changes, such as the lowest stock.
+
+If it is right that nothing changes, write the reason under `same_ok`.
 
 ## already has model.py
 
@@ -161,11 +175,31 @@ sw.py: agents already has ['model.py', 'trust.json']; nothing written
 
 ## The ledger fails by a tiny amount
 
-Write the trace with more decimals. Differences that the trace's own rounding can explain are not called a leak when it has about 5 decimals or more. With fewer, either write more or set `tol_abs` on the ledger.
+Write every digit in the trace: 17, or 9 for 32-bit numbers. The check works out how much rounding explains, and does not call that a leak. This is the fish stock with one decimal:
+
+```sh
+python sw.py ledger one.csv --stock fish --in growth --out catch --start 400
+```
+
+```text
+{
+ "pass": true,
+ "stock": "fish",
+ "first": null,
+ "rows_off": 0,
+ "total_gap": 0.0,
+ "all": [],
+ "note": "fish is off by up to 0.6 (0.084% of the largest number in its ledger), which few digits or 32-bit numbers explain"
+}
+```
+
+When rounding explains more than 1%, a leak could hide behind it, so the check cannot tell. Whole numbers count as exact, because in a model of people one missing person is a leak. A trace that you rounded to whole numbers therefore fails, and `tol_abs` seldom helps, because the running total is checked as well. Write decimals.
 
 ## Checks take too long
 
 `check` starts by printing a time estimate. Draft with `--seeds 6`, and use the full number before you rely on the answer.
+
+Options that come close to the limit of their claim take the most runs. Leave out those you would not choose anyway.
 
 ## The skill does not load
 

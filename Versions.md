@@ -1,8 +1,29 @@
 | Version | Date | What changed |
 |---|---|---|
+| 0.3.0 | 2026-12-23 | The option or setting that comes out best has to hold its claim on further seeds, so luck no longer picks it. The balance check works in any unit, and does not call few digits or 32-bit numbers a leak. When a check is stopped, the runs it started stop too |
 | 0.2.0 | 2026-12-22 | Fewer wrong verdicts, in both directions. What was never tested no longer passes. Honest models are no longer failed for rounding, and only about 2 in 100 for luck. "Cannot tell" is a result of its own. New: `sweep --smallest`, `--set arm=A,B`, `workers`, programs beside the trust file on Windows, and a table with the result at each step size |
 | 0.1.1 | 2026-12-21 | A trace written with 5 to 7 decimals is no longer called a leak when the stock is nearly empty |
 | 0.1.0 | 2026-12-21 | First release |
+
+## From 0.2 to 0.3
+
+Run your checks again, above all where options are compared on a claim, or where a sweep picked a setting close to its limit. If you copied `sw.py` into a project, copy `sw_model.py` as well.
+
+Can come out differently:
+
+- the best option, when its claim held by luck. With 30 seeds and four options, of which three hold in 90% of the runs and 95% are needed, 0.2 named one of those three in 46 of 100 checks, 0.3 in 1
+- the pick of a sweep with many settings, for the same reason
+- the answer that no option meets the claim. Options that are only just good enough get it more often than before, and more seeds settle it
+- a trace in very small units, such as moles: a leak there used to count as rounding and now fails
+- a trace with few digits, or from a program that calculates in 32 bits: it used to fail, and now passes with a note or cannot tell
+
+Refused now, each with a reason:
+
+- more than 100,000 seeds, more than 100,000 settings in a sweep, more than 256 workers, and a `timeout` of 0 or of more than a million seconds
+- a known answer that works out to NaN or infinity, which used to pass
+- a rule that would never finish, such as `fish < 9 ** 9 ** 9`
+
+In `report.json`, `claim_runs` says how many runs the claim of an option rests on, when it had further ones.
 
 ## From 0.1 to 0.2
 
